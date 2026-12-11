@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experimenteerbord CPU OverHeat</title>
+<meta name="claude:search" content="Interactief bord met suggesties voor een grappige presentatie over een kat die op een warme, dichtgeklapte laptop slaapt. Kies met een schuifregelaar hoeveel tijd er is, filter op beeld, animatie, deck, data of geluid, en houd per idee bij of het geprobeerd is. Elke kaart noemt een open-source tool, de licentie en een commando om te kopiëren. Lijkt op een thermostaat met een ideeënlijst.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday werk, licht en droog, voor collega's
+   IDEA een thermostaat: hoe meer tijd u geeft, hoe warmer de laptop en hoe ambitieuzer de ideeën
+   PICTURE bureau met dichte laptop en kat; de deksel kleurt mee met de regelaar, de kat gaat liggen
+   COLOUR wit, inkt, koudblauw #2f6fde, warmte-oranje #ff5a1f, bureauhout
+   TYPE Inter 800 + Inter
+   LAYOUT laptop: titel en regelaar links, scène rechts als één band; daaronder filters en kaarten. Telefoon: titel, scène, regelaar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#16181d,#eef0f3);--mut:light-dark(#5d6470,#a3aab6);--mist:light-dark(#eef1f5,#1d2027);--line:light-dark(#d9dde4,#2c313a);--cold:#2f6fde;--heat:#ff5a1f;--desk:light-dark(#d9c3a5,#4a3d2e);--deskedge:light-dark(#b89d7b,#5e4e3b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:end}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lede{color:var(--mut);margin:0 0 24px;max-width:34em}
+.dial{background:var(--mist);border-radius:16px;padding:18px 20px}
+.dial label{font-weight:600;display:block;margin-bottom:6px}
+.dial output{font-weight:800;font-size:28px;display:block;line-height:1.2}
+.dial small{color:var(--mut);font-size:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:6px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--cold),var(--heat))}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--cold),var(--heat))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+input[type=range]:focus-visible{outline:3px solid var(--cold);outline-offset:4px;border-radius:8px}
+.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.fig{position:relative;aspect-ratio:16/9;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.lid,.edge,.glow,.waves,.catc,.cats,.zz{transition:fill .6s,opacity .6s}
+@media(prefers-reduced-motion:reduce){.lid,.edge,.glow,.waves,.catc,.cats,.zz{transition:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.st button:focus-visible,.copy:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+.count{margin-left:auto;color:var(--mut);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.card.done{background:var(--mist)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--mut)}
+.heat{display:inline-flex;gap:3px;align-items:center}
+.heat i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.heat i.on{background:var(--heat)}
+.card h3{margin:0;font-size:19px;line-height:1.25}
+.card p{margin:0}
+.tool{font-size:14px}
+.tool b{font-weight:600}
+.cmd{display:flex;gap:8px;align-items:stretch;background:var(--mist);border-radius:8px}
+.cmd code{flex:1;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:9px 10px;overflow-wrap:anywhere}
+.copy{font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);padding:0 12px;min-height:44px;cursor:pointer;border-left:1px solid var(--line)}
+.st{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.st button{flex:1;font:inherit;font-size:14px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.st button[aria-pressed=true]{border-color:var(--ink);font-weight:600;box-shadow:inset 0 -3px 0 var(--heat)}
+.empty{padding:32px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.foot p{margin:0 0 6px;max-width:70em}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig{order:-1}.hero .txt{display:contents}.hero h1{order:-2}.hero .lede{order:-1}}
+</style>
+</head>
+<body>
+<section class="band">
+ <div class="wrap hero">
+  <div class="txt">
+   <h1>Experimenteerbord CPU OverHeat</h1>
+   <p class="lede">Ideeën om de kattencasus uit te werken met open-source tools. Zet de regelaar op de tijd die er is; de laptop warmt mee en het bord toont wat past.</p>
+   <div class="dial">
+    <label for="effort">Hoeveel tijd hebben we?</label>
+    <output id="effortOut" for="effort">Een middag</output>
+    <small id="effortSub">Ideeën met lage en middelhoge inspanning</small>
+    <input id="effort" type="range" min="1" max="3" step="1" value="2" aria-describedby="effortSub">
+    <div class="ticks"><span>Een uur</span><span>Een middag</span><span>Een sprint</span></div>
+   </div>
+  </div>
+  <div class="fig" aria-hidden="true">
+   <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMax slice">
+    <rect x="0" y="292" width="640" height="68" fill="var(--desk)"/>
+    <rect x="0" y="288" width="640" height="5" fill="var(--deskedge)"/>
+    <g transform="translate(560 96)">
+     <rect x="0" y="0" width="28" height="150" rx="14" fill="var(--mist)" stroke="var(--ink)" stroke-width="4"/>
+     <rect id="thermoFill" x="7" y="96" width="14" height="70" rx="7" fill="var(--cold)"/>
+     <circle id="thermoBulb" cx="14" cy="170" r="22" fill="var(--cold)" stroke="var(--ink)" stroke-width="4"/>
+     <text id="thermoTxt" x="14" y="-14" text-anchor="middle" font-weight="800" font-size="26" fill="var(--ink)">19 °C</text>
+    </g>
+    <g transform="translate(120 196)">
+     <ellipse cx="180" cy="96" rx="175" ry="7" fill="#000" opacity=".15"/>
+     <path class="edge" d="M10 74 L350 74 L350 84 Q350 90 344 90 L16 90 Q10 90 10 84 Z" fill="#6d7380"/>
+     <path class="lid" d="M34 22 L326 22 Q332 22 334 28 L350 74 L10 74 L26 28 Q28 22 34 22 Z" fill="#9aa1ad"/>
+     <ellipse class="glow" cx="180" cy="50" rx="105" ry="16" fill="#ffd2a8" opacity="0"/>
+     <circle cx="180" cy="50" r="6" fill="#fff" opacity=".55"/>
+     <g class="waves" opacity="0" fill="none" stroke="var(--heat)" stroke-width="6" stroke-linecap="round">
+      <path d="M120 0 c-14 -22 14 -36 0 -60 s14 -38 0 -60"/><path d="M180 -4 c-14 -22 14 -36 0 -60 s14 -38 0 -60"/><path d="M240 0 c-14 -22 14 -36 0 -60 s14 -38 0 -60"/>
+     </g>
+    </g>
+    <g class="catc" transform="translate(4 136) scale(.6)">
+     <path d="M150 238 C 190 236, 196 200, 172 188" stroke="#5b5f6e" stroke-width="16" fill="none" stroke-linecap="round"/>
+     <ellipse cx="100" cy="180" rx="62" ry="72" fill="#5b5f6e"/>
+     <ellipse cx="100" cy="205" rx="30" ry="40" fill="#80859a"/>
+     <polygon points="62,72 66,22 98,56" fill="#5b5f6e"/><polygon points="138,72 134,22 102,56" fill="#5b5f6e"/>
+     <polygon points="70,64 72,38 88,56" fill="#f2a7b5"/><polygon points="130,64 128,38 112,56" fill="#f2a7b5"/>
+     <circle cx="100" cy="90" r="46" fill="#5b5f6e"/>
+     <circle cx="82" cy="92" r="6" fill="#16181d"/><circle cx="118" cy="92" r="6" fill="#16181d"/>
+     <path d="M72 84 L90 77 M128 84 L110 77" stroke="#16181d" stroke-width="3" stroke-linecap="round"/>
+     <polygon points="94,104 106,104 100,111" fill="#f2a7b5"/>
+     <path d="M92 120 q8 -5 16 0" stroke="#16181d" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <path d="M18 120 q8 6 0 12 q-8 6 0 12 M182 120 q-8 6 0 12 q8 6 0 12" stroke="var(--cold)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="cats" opacity="0" transform="translate(156 128) scale(.92)">
+     <path d="M52 118 C 18 150, 110 172, 214 146" stroke="#5b5f6e" stroke-width="20" fill="none" stroke-linecap="round"/>
+     <ellipse cx="140" cy="100" rx="110" ry="54" fill="#5b5f6e"/>
+     <path d="M70 70 Q90 56 108 66 M104 56 Q126 46 146 56 M140 52 Q160 46 178 56" stroke="#454856" stroke-width="8" fill="none" stroke-linecap="round"/>
+     <polygon points="208,82 214,40 240,70" fill="#5b5f6e"/><polygon points="244,70 268,40 272,86" fill="#5b5f6e"/>
+     <polygon points="214,72 217,52 230,68" fill="#f2a7b5"/><polygon points="252,70 264,54 266,78" fill="#f2a7b5"/>
+     <circle cx="240" cy="104" r="42" fill="#5b5f6e"/>
+     <ellipse cx="226" cy="140" rx="24" ry="11" fill="#80859a"/>
+     <path d="M216 102 q9 7 18 0 M246 102 q9 7 18 0" stroke="#16181d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+     <polygon points="234,114 246,114 240,121" fill="#f2a7b5"/>
+    </g>
+    <g class="zz" opacity="0" fill="var(--mut)" font-weight="800"><text x="250" y="112" font-size="20">z</text><text x="268" y="90" font-size="26">z</text><text x="292" y="62" font-size="34">z</text></g>
+   </svg>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <div class="bar" id="cats" role="group" aria-label="Filter op soort"></div>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<footer class="band foot">
+ <div class="wrap">
+  <p>De status per idee wordt alleen in deze browser bewaard. Controleer bij elke tool en elk beeld de licentie voor intern gebruik; de vermelde licenties gelden voor de software, niet automatisch voor wat ermee gemaakt wordt uit andermans materiaal.</p>
+  <p>Commando's gaan uit van de projectmap met <code>src/</code>, <code>animation/</code> en de <code>Makefile</code>.</p>
+ </div>
+</footer>
+
+<script>
+{
+const IDEAS=[
+ {id:"brand",cat:"Deck",e:1,t:"Huiskleuren invullen",w:"Eén bestand bepaalt de kleuren van illustraties, grafiek, video en slides.",tool:"src/brand.py",lic:"eigen code",cmd:"make all"},
+ {id:"morph",cat:"Deck",e:1,t:"Morph laten zien: de kat verhuist",w:"Illustraties met dezelfde naam (!!kat) schuiven tussen slides vanzelf naar hun nieuwe plek.",tool:"PowerPoint 2019 of 365",lic:"zit al in het deck",cmd:"open build/cpu_overheat.pptx"},
+ {id:"peeps",cat:"Beeld",e:1,t:"Thuiswerkende collega's als Open Peeps",w:"Getekende figuren in plaats van foto's van echte mensen: geen portretrecht, één stijl.",tool:"Open Peeps (openpeeps.com)",lic:"CC0",cmd:"Download de SVG's naar assets/peeps/ en zet ze via python-pptx op de situatieslide"},
+ {id:"icons",cat:"Beeld",e:1,t:"Iconen voor de stappenketen",w:"Een stekker, chip, thermometer en kattenpootje maken het antwoordschema sneller leesbaar.",tool:"Lucide of Phosphor",lic:"ISC / MIT",cmd:"npm install lucide-static"},
+ {id:"rembg",cat:"Beeld",e:1,t:"Eigen kattenfoto uitknippen",w:"Een collega levert een foto van de eigen kat; de achtergrond gaat automatisch weg.",tool:"rembg",lic:"MIT",cmd:"pip install \"rembg[cli]\" && rembg i kat.jpg build/assets/kat_echt.png"},
+ {id:"duotone",cat:"Beeld",e:1,t:"Stockfoto's in duotone",w:"Een koud thuiskantoor in blauw, hetzelfde beeld later in oranje: kleur vertelt het verhaal.",tool:"Pillow (ImageOps.colorize)",lic:"MIT-CMU",cmd:"python -c \"from PIL import Image,ImageOps;ImageOps.colorize(Image.open('foto.jpg').convert('L'),'#16181d','#2f6fde').save('koud.jpg')\""},
+ {id:"gif",cat:"Animatie",e:1,t:"Slapende-kat-sticker voor de chat",w:"De laatste seconden van de video als lus, om de presentatie aan te kondigen.",tool:"ffmpeg",lic:"LGPL/GPL",cmd:"ffmpeg -sseof -8 -i build/media/videos/cpu_overheat/1080p60/CpuOverheat.mp4 -vf \"fps=12,scale=480:-1\" -loop 0 kat.gif"},
+ {id:"purr",cat:"Geluid",e:1,t:"Spinnen onder de laatste scène",w:"Een zacht spingeluid als de kat gaat liggen maakt de grap af.",tool:"Freesound, filter op CC0",lic:"per geluid controleren",cmd:"ffmpeg -i CpuOverheat.mp4 -i spinnen.wav -c:v copy -shortest met_geluid.mp4"},
+ {id:"kenburns",cat:"Animatie",e:2,t:"Ken Burns over thuiswerkfoto's",w:"Langzaam inzoomen op een koud bureau, met ondertitels, als intro vóór de Manim-video.",tool:"MoviePy",lic:"MIT",cmd:"pip install moviepy"},
+ {id:"axes",cat:"Animatie",e:2,t:"Opwarmcurve laten tekenen in Manim",w:"De grafiek van slide 6 groeit live mee terwijl de thermometer stijgt.",tool:"Manim (Axes, plot)",lic:"MIT",cmd:"make video QUALITY=-qm"},
+ {id:"vtracer",cat:"Beeld",e:2,t:"Foto van de kat omzetten naar vector",w:"Van een echte foto een vlakke illustratie in huiskleuren maken; details vallen vanzelf weg.",tool:"vtracer",lic:"MIT",cmd:"pip install vtracer && python -c \"import vtracer;vtracer.convert_image_to_svg_py('kat_echt.png','kat.svg',colormode='color',filter_speckle=8)\""},
+ {id:"measure",cat:"Data",e:2,t:"Echte metingen in plaats van simulatie",w:"Een IR-thermometer, elke twee minuten een waarde: de grafiek wordt een meting in plaats van een illustratie.",tool:"matplotlib (src/make_chart.py)",lic:"PSF-achtig",cmd:"Vervang simulate() door het inlezen van metingen.csv (minuut, °C)"},
+ {id:"voice",cat:"Geluid",e:2,t:"Voice-over uit de sprekersnotities",w:"Een rustige Nederlandse stem leest de notities voor; handig voor wie de presentatie terugkijkt.",tool:"Piper TTS (stem nl_NL)",lic:"MIT (stemmen: per stem controleren)",cmd:"pip install piper-tts"},
+ {id:"slidev",cat:"Deck",e:2,t:"Webversie van het deck",w:"Dezelfde SCQA-opbouw als HTML-presentatie, met de video en SVG's direct ingebed.",tool:"Slidev of reveal.js",lic:"MIT",cmd:"npm init slidev@latest"},
+ {id:"cores",cat:"Animatie",e:3,t:"Heatmap van CPU-kernen",w:"Acht kernen kleuren één voor één oranje: de 'technische uitleg' achter de tool, met een knipoog.",tool:"Manim (VGroup, color gradients)",lic:"MIT",cmd:"Nieuwe scène in animation/cpu_overheat.py: class CoreHeatmap(Scene)"},
+ {id:"motion",cat:"Animatie",e:3,t:"Korte clip voor intranet",w:"Een verticale versie van 15 seconden met grote ondertitels.",tool:"Motion Canvas (MIT) of Remotion",lic:"Remotion: bedrijfslicentie bij grotere organisaties",cmd:"npm init @motion-canvas@latest"},
+ {id:"dash",cat:"Data",e:3,t:"Nep-dashboard 'kattencomfortindex'",w:"Een droog, zakelijk ogend dashboard met een volstrekt absurde KPI; werkt goed als afsluiter.",tool:"matplotlib of Plotly",lic:"BSD / MIT",cmd:"pip install plotly"}
+];
+const CATS=["Alles","Beeld","Animatie","Deck","Data","Geluid"];
+const LEVEL={1:["Een uur","Ideeën met lage inspanning"],2:["Een middag","Ideeën met lage en middelhoge inspanning"],3:["Een sprint","Alle ideeën, ook de ambitieuze"]};
+const STATUS=["Proberen","Gepland","Gedaan"];
+const KEY="cpu-overheat-bord-v1";
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){saved={}}
+const st={effort:saved.effort||2,cat:saved.cat||"Alles",status:saved.status||{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const effort=$("#effort"),grid=$("#grid"),catsEl=$("#cats");
+
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return"#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+function scene(){
+ const t=(st.effort-1)/2;
+ document.querySelector(".lid").setAttribute("fill",mix("#9aa1ad","#ff5a1f",.55*t));
+ document.querySelector(".edge").setAttribute("fill",mix("#6d7380","#b8401a",.55*t));
+ document.querySelector(".glow").setAttribute("opacity",(.55*t).toFixed(2));
+ document.querySelector(".waves").setAttribute("opacity",t>0?(.4+.6*t).toFixed(2):"0");
+ document.querySelector(".catc").setAttribute("opacity",t<1?"1":"0");
+ document.querySelector(".cats").setAttribute("opacity",t>=1?"1":"0");
+ document.querySelector(".zz").setAttribute("opacity",t>=1?"1":"0");
+ const temp=[19,28,36][st.effort-1],col=mix("#2f6fde","#ff5a1f",t),h=20+110*t;
+ const f=$("#thermoFill");f.setAttribute("y",166-h);f.setAttribute("height",h);f.setAttribute("fill",col);
+ $("#thermoBulb").setAttribute("fill",col);$("#thermoTxt").textContent=temp+" °C";
+ $("#effortOut").textContent=LEVEL[st.effort][0];$("#effortSub").textContent=LEVEL[st.effort][1];
+}
+function chips(){
+ catsEl.innerHTML=CATS.map(c=>`<button class="chip" type="button" data-cat="${c}" aria-pressed="${c===st.cat}">${c}</button>`).join("")+`<span class="count" id="count"></span>`;
+}
+function cards(){
+ const list=IDEAS.filter(i=>i.e<=st.effort&&(st.cat==="Alles"||i.cat===st.cat));
+ const done=IDEAS.filter(i=>st.status[i.id]==="Gedaan").length;
+ $("#count").textContent=`${list.length} ideeën · ${done} van ${IDEAS.length} gedaan`;
+ if(!list.length){grid.innerHTML=`<div class="empty">Geen ideeën in deze soort bij deze tijd. Schuif de regelaar naar rechts of kies Alles.</div>`;return}
+ grid.innerHTML=list.map(i=>{
+  const s=st.status[i.id]||"";
+  return `<article class="card${s==="Gedaan"?" done":""}">
+   <div class="meta"><span>${esc(i.cat)}</span><span class="heat" title="Inspanning ${i.e} van 3">${[1,2,3].map(n=>`<i class="${n<=i.e?"on":""}"></i>`).join("")}</span></div>
+   <h3>${esc(i.t)}</h3><p>${esc(i.w)}</p>
+   <div class="tool"><b>${esc(i.tool)}</b> · ${esc(i.lic)}</div>
+   <div class="cmd"><code>${esc(i.cmd)}</code><button class="copy" type="button" data-copy="${esc(i.id)}">Kopieer</button></div>
+   <div class="st" role="group" aria-label="Status">${STATUS.map(x=>`<button type="button" data-id="${esc(i.id)}" data-s="${x}" aria-pressed="${s===x}">${x}</button>`).join("")}</div>
+  </article>`}).join("");
+}
+function render(){effort.value=st.effort;scene();chips();cards()}
+
+effort.addEventListener("input",()=>{st.effort=+effort.value;save();scene();cards()});
+catsEl.addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;st.cat=b.dataset.cat;save();chips();cards()});
+grid.addEventListener("click",async e=>{
+ const c=e.target.closest("[data-copy]");
+ if(c){const i=IDEAS.find(x=>x.id===c.dataset.copy);try{await navigator.clipboard.writeText(i.cmd);c.textContent="Gekopieerd"}catch(err){c.textContent="Selecteer en kopieer"}setTimeout(()=>c.textContent="Kopieer",1600);return}
+ const b=e.target.closest("[data-s]");if(!b)return;
+ const id=b.dataset.id;st.status[id]=st.status[id]===b.dataset.s?"":b.dataset.s;save();cards();
+});
+render();
+}
+</script>
+</body>
+</html>
