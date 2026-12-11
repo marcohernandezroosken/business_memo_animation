@@ -7,7 +7,6 @@ gebruiken exact dezelfde bestanden, zodat alles één beeldtaal heeft.
 """
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 import brand as b
@@ -23,90 +22,58 @@ def _svg(w: int, h: int, body: str) -> str:
     )
 
 
+# Stijl: rustige pictogrammen. Silhouetten zonder gezicht, één inktkleur,
+# één accent en één lichte tint. Geen glans, geen cartoon-uitdrukkingen.
+
 # ---------------------------------------------------------------- laptop
 def laptop(warm: float = 0.0) -> str:
-    """Dichtgeklapte laptop, licht van bovenaf gezien.
-
-    warm: 0 = koud/idle, 1 = CPU OverHeat op vol vermogen.
-    """
-    glow = ""
-    if warm > 0:
-        glow = (
-            f'<ellipse cx="180" cy="66" rx="{105 * warm:.0f}" ry="{18 * warm:.0f}" '
-            f'fill="#ffd2a8" fill-opacity="{0.55 * warm:.2f}"/>'
-        )
-    lid = _mix(b.LID, b.HEAT, 0.55 * warm)
-    edge = _mix(b.LID_EDGE, "#b8401a", 0.55 * warm)
+    """Dichtgeklapte laptop, licht van bovenaf gezien. warm: 0 = idle, 1 = CPU OverHeat."""
+    lid = b.HEAT if warm >= 0.5 else b.TINT
+    shine = b.WARM_TINT if warm >= 0.5 else "#ffffff"
     body = f"""
-      <ellipse cx="180" cy="112" rx="175" ry="8" fill="{b.INK}" fill-opacity=".18"/>
-      <path d="M10 90 L350 90 L350 100 Q350 106 344 106 L16 106 Q10 106 10 100 Z" fill="{edge}"/>
-      <path d="M34 38 L326 38 Q332 38 334 44 L350 90 L10 90 L26 44 Q28 38 34 38 Z" fill="{lid}"/>
-      <path d="M34 38 L326 38 Q332 38 334 44 L336 48 L24 48 L26 44 Q28 38 34 38 Z"
-            fill="#ffffff" fill-opacity=".28"/>
-      {glow}
-      <circle cx="180" cy="66" r="7" fill="#ffffff" fill-opacity=".55"/>
-      <rect x="160" y="92" width="40" height="4" rx="2" fill="{b.INK}" fill-opacity=".25"/>
+      <ellipse cx="180" cy="110" rx="172" ry="6" fill="{b.INK}" fill-opacity=".10"/>
+      <path d="M10 88 L350 88 L350 98 Q350 104 344 104 L16 104 Q10 104 10 98 Z" fill="{b.INK}"/>
+      <path d="M34 34 L326 34 Q333 34 335 41 L350 88 L10 88 L25 41 Q27 34 34 34 Z"
+            fill="{lid}" stroke="{b.INK}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M40 44 L320 44" stroke="{shine}" stroke-width="4" stroke-linecap="round" stroke-opacity=".8"/>
+      <rect x="156" y="92" width="48" height="4" rx="2" fill="{b.PAPER}" fill-opacity=".35"/>
     """
-    return _svg(360, 120, body)
+    return _svg(360, 116, body)
 
 
 # ---------------------------------------------------------------- katten
+CAT_SIT = (
+    # lijf: van achter (links) via rug naar borst en voorpoten
+    "M52 250 C 34 214, 38 150, 92 120 C 104 113, 118 110, 128 112 "
+    "C 152 128, 170 168, 152 204 C 146 220, 150 238, 156 250 Z "
+    # kop
+    "M128 44 C 152 44, 170 60, 170 82 C 170 92, 178 96, 178 102 C 178 110, 168 112, 160 112 "
+    "C 150 122, 126 124, 112 114 C 96 104, 92 84, 98 66 L 92 26 L 116 46 C 120 45, 124 44, 128 44 Z "
+    "M140 46 L 152 18 L 160 54 Z"
+)
+
+
 def cat_cold() -> str:
-    """Zittende kat die het koud heeft: ineengedoken, rillend."""
-    shiver = "".join(
-        f'<path d="M{x} {y} q{d*8} 6 0 12 q{-d*8} 6 0 12" stroke="{b.COLD}" '
-        f'stroke-width="4" fill="none" stroke-linecap="round"/>'
-        for x, y, d in [(18, 120, 1), (8, 160, 1), (182, 120, -1), (192, 160, -1)]
-    )
+    """Zittende kat (silhouet, profiel naar rechts), ietwat ineengedoken."""
     body = f"""
-      <ellipse cx="100" cy="252" rx="78" ry="8" fill="{b.INK}" fill-opacity=".18"/>
-      <path d="M150 238 C 190 236, 196 200, 172 188" stroke="{b.CAT}" stroke-width="16"
-            fill="none" stroke-linecap="round"/>
-      <ellipse cx="100" cy="180" rx="62" ry="72" fill="{b.CAT}"/>
-      <path d="M58 150 Q100 132 142 150" stroke="{b.CAT_DARK}" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <path d="M50 180 Q100 160 150 180" stroke="{b.CAT_DARK}" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <ellipse cx="100" cy="205" rx="30" ry="40" fill="{b.CAT_LIGHT}"/>
-      <ellipse cx="78" cy="246" rx="16" ry="9" fill="{b.CAT_LIGHT}"/>
-      <ellipse cx="122" cy="246" rx="16" ry="9" fill="{b.CAT_LIGHT}"/>
-      <polygon points="62,72 66,22 98,56" fill="{b.CAT}"/>
-      <polygon points="138,72 134,22 102,56" fill="{b.CAT}"/>
-      <polygon points="70,64 72,38 88,56" fill="{b.CAT_EAR}"/>
-      <polygon points="130,64 128,38 112,56" fill="{b.CAT_EAR}"/>
-      <circle cx="100" cy="90" r="46" fill="{b.CAT}"/>
-      <path d="M66 70 Q100 58 134 70" stroke="{b.CAT_DARK}" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <circle cx="82" cy="92" r="6" fill="{b.INK}"/>
-      <circle cx="118" cy="92" r="6" fill="{b.INK}"/>
-      <circle cx="84" cy="90" r="2" fill="#fff"/>
-      <circle cx="120" cy="90" r="2" fill="#fff"/>
-      <path d="M72 84 L90 77" stroke="{b.INK}" stroke-width="3" stroke-linecap="round"/>
-      <path d="M128 84 L110 77" stroke="{b.INK}" stroke-width="3" stroke-linecap="round"/>
-      <polygon points="94,104 106,104 100,111" fill="{b.CAT_EAR}"/>
-      <path d="M92 120 q8 -5 16 0" stroke="{b.INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
-      {shiver}
+      <ellipse cx="104" cy="252" rx="78" ry="6" fill="{b.INK}" fill-opacity=".10"/>
+      <path d="M58 246 C 18 246, 8 214, 30 196" stroke="{b.PAPER}" stroke-width="22" fill="none" stroke-linecap="round"/>
+      <path d="M58 246 C 18 246, 8 214, 30 196" stroke="{b.INK}" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="{CAT_SIT}" fill="{b.INK}" fill-rule="nonzero"/>
     """
     return _svg(200, 262, body)
 
 
 def cat_sleeping() -> str:
-    """Opgekrulde, slapende kat (past precies op de laptop)."""
+    """Opgekrulde, slapende kat (silhouet) die precies op de laptop past."""
     body = f"""
-      <path d="M52 118 C 18 150, 110 172, 214 146" stroke="{b.CAT}" stroke-width="20"
-            fill="none" stroke-linecap="round"/>
-      <ellipse cx="140" cy="100" rx="110" ry="54" fill="{b.CAT}"/>
-      <path d="M70 70 Q90 56 108 66" stroke="{b.CAT_DARK}" stroke-width="8" fill="none" stroke-linecap="round"/>
-      <path d="M104 56 Q126 46 146 56" stroke="{b.CAT_DARK}" stroke-width="8" fill="none" stroke-linecap="round"/>
-      <path d="M140 52 Q160 46 178 56" stroke="{b.CAT_DARK}" stroke-width="8" fill="none" stroke-linecap="round"/>
-      <path d="M58 64 Q140 38 214 70" stroke="{b.CAT_LIGHT}" stroke-width="4" fill="none"
-            stroke-linecap="round" stroke-opacity=".7"/>
-      <polygon points="208,82 214,40 240,70" fill="{b.CAT}"/>
-      <polygon points="244,70 268,40 272,86" fill="{b.CAT}"/>
-      <polygon points="214,72 217,52 230,68" fill="{b.CAT_EAR}"/>
-      <polygon points="252,70 264,54 266,78" fill="{b.CAT_EAR}"/>
-      <circle cx="240" cy="104" r="42" fill="{b.CAT}"/>
-      <ellipse cx="226" cy="140" rx="24" ry="11" fill="{b.CAT_LIGHT}"/>
-      <path d="M216 102 q9 7 18 0" stroke="{b.INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <path d="M246 102 q9 7 18 0" stroke="{b.INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <polygon points="234,114 246,114 240,121" fill="{b.CAT_EAR}"/>
+      <ellipse cx="138" cy="100" rx="112" ry="50" fill="{b.INK}"/>
+      <path d="M200 74 C 214 58, 248 56, 262 74 C 276 92, 270 122, 246 132 C 222 140, 196 128, 192 106 Z" fill="{b.INK}"/>
+      <path d="M206 76 L 212 38 L 236 62 Z M 246 60 L 266 34 L 270 78 Z" fill="{b.INK}" stroke="{b.INK}"
+            stroke-width="4" stroke-linejoin="round"/>
+      <path d="M62 142 C 120 162, 200 158, 236 130" stroke="{b.PAPER}" stroke-width="26" fill="none" stroke-linecap="butt"/>
+      <path d="M62 142 C 120 162, 200 158, 236 130" stroke="{b.INK}" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <path d="M218 98 q8 6 16 0 M244 96 q8 6 16 0" stroke="{b.PAPER}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
     """
     return _svg(290, 170, body)
 
@@ -114,9 +81,9 @@ def cat_sleeping() -> str:
 # ---------------------------------------------------------------- overig
 def heat_waves() -> str:
     paths = "".join(
-        f'<path d="M{x} 150 C {x-18} 120, {x+18} 100, {x} 70 S {x-18} 20, {x} 4" '
-        f'stroke="{b.HEAT}" stroke-width="7" fill="none" stroke-linecap="round" stroke-opacity="{o}"/>'
-        for x, o in [(40, 0.55), (100, 0.85), (160, 0.55)]
+        f'<path d="M{x} 150 C {x-14} 120, {x+14} 100, {x} 72 S {x-14} 24, {x} 6" '
+        f'stroke="{b.HEAT}" stroke-width="5" fill="none" stroke-linecap="round" stroke-opacity="{o}"/>'
+        for x, o in [(50, 0.6), (100, 1), (150, 0.6)]
     )
     return _svg(200, 156, paths)
 
@@ -124,7 +91,7 @@ def heat_waves() -> str:
 def snowflake() -> str:
     arms = "".join(
         f'<g transform="rotate({a} 30 30)"><path d="M30 4 V56 M30 14 l-7 -7 M30 14 l7 -7 '
-        f'M30 46 l-7 7 M30 46 l7 7" stroke="{b.COLD}" stroke-width="3.5" '
+        f'M30 46 l-7 7 M30 46 l7 7" stroke="{b.COLD}" stroke-width="3" '
         f'stroke-linecap="round" fill="none"/></g>'
         for a in (0, 60, 120)
     )
@@ -136,9 +103,9 @@ def thermometer(level: float, color: str) -> str:
     top, bottom = 14, 196
     y = bottom - (bottom - top) * max(0.0, min(level, 1.0))
     body = f"""
-      <rect x="24" y="6" width="32" height="200" rx="16" fill="{b.MIST}" stroke="{b.INK}" stroke-width="4"/>
+      <rect x="24" y="6" width="32" height="200" rx="16" fill="{b.PAPER}" stroke="{b.INK}" stroke-width="3"/>
       <rect x="32" y="{y:.0f}" width="16" height="{bottom - y + 8:.0f}" rx="8" fill="{color}"/>
-      <circle cx="40" cy="222" r="30" fill="{color}" stroke="{b.INK}" stroke-width="4"/>
+      <circle cx="40" cy="222" r="30" fill="{color}" stroke="{b.INK}" stroke-width="3"/>
       <rect x="32" y="190" width="16" height="20" fill="{color}"/>
     """
     return _svg(80, 256, body)

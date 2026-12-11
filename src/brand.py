@@ -28,3 +28,8 @@ LID_LIGHT = "#c9ced6"
 # Lettertype. Inter is open source (SIL OFL). Staat het niet op de laptop
 # van de presentator, kies dan een systeemletter zoals "Segoe UI" of "Calibri".
 FONT = "Inter"
+
+# Kleuren voor assets (foto -> illustratie). Twee of drie per asset, bijv.
+# ink + accent + tint. Pas aan zodra de bedrijfskleuren bekend zijn.
+TINT = "#e6eaf0"      # lichte vulkleur
+WARM_TINT = "#ffe3d6" # lichte tint bij het warme accent

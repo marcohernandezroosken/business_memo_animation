@@ -14,7 +14,7 @@ from pathlib import Path
 
 from manim import (
     DOWN, LEFT, RIGHT, UP, ORIGIN,
-    Circle, Create, FadeIn, FadeOut, FadeTransform, Group, Indicate, LaggedStart,
+    Circle, Create, ImageMobject, FadeIn, FadeOut, FadeTransform, Group, Indicate, LaggedStart,
     Rectangle, RoundedRectangle, Scene, SVGMobject, Text, ValueTracker, VGroup,
     Wiggle, always_redraw, config, interpolate_color, linear, ManimColor, smooth,
 )
@@ -29,11 +29,20 @@ config.background_color = b.PAPER
 T_COLD, T_WARM = 19, 36
 
 
-def svg(name: str, **kw) -> SVGMobject:
+def svg(name: str, width=None, height=None):
+    """Vector-asset als SVG; is die vervangen door een gestileerde foto, dan de PNG."""
     path = ASSETS / f"{name}.svg"
-    if not path.exists():
-        raise SystemExit("Eerst de illustraties maken: python src/illustrations.py")
-    return SVGMobject(str(path), **kw)
+    if path.exists():
+        return SVGMobject(str(path), width=width, height=height)
+    png = ASSETS / f"{name}.png"
+    if not png.exists():
+        raise SystemExit("Eerst de assets maken: python run.py assets")
+    m = ImageMobject(str(png))
+    if width:
+        m.width = width
+    if height:
+        m.height = height
+    return m
 
 
 def label(text: str, size: int = 30, color: str = b.INK, weight: str = "NORMAL") -> Text:

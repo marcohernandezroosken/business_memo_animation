@@ -9,7 +9,6 @@ Gebruik:  python src/build_deck.py   ->  build/cpu_overheat.pptx
 """
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
 from lxml import etree
@@ -20,8 +19,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Emu, Inches, Pt
 
 import brand as b
-import illustrations
-import make_chart
+import build_assets
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -117,16 +115,21 @@ def find_video():
 
 
 def poster(video: Path) -> Path:
+    """Laatste frame van de video als voorbeeldbeeld (via PyAV, zit al bij Manim)."""
+    import av
+
     out = A / "video_poster.png"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.5", "-i", str(video),
-                    "-frames:v", "1", str(out)], check=True)
+    with av.open(str(video)) as c:
+        frame = None
+        for frame in c.decode(video=0):
+            pass
+        frame.to_image().save(out)
     return out
 
 
 # ------------------------------------------------------------------ slides
 def build() -> Path:
-    illustrations.write_all()
-    make_chart.main()
+    build_assets.build()
 
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
@@ -141,7 +144,7 @@ def build() -> Path:
     text(s, 0.8, 6.65, 8, 0.4, "Interne presentatie · humoristische casus", 14, b.INK)
     picture(s, "!!laptop", "laptop_warm", 7.6, 4.9, w=4.8)
     picture(s, "!!kat", "cat_sleeping", 8.25, 3.55, w=3.9)
-    picture(s, "!!warmte", "heat_waves", 6.6, 4.2, h=1.1)
+    picture(s, "!!warmte", "heat_waves", 6.95, 4.15, h=1.1)
     notes(s, "Openingsbeeld: het eindresultaat meteen laten zien. De rest van het verhaal legt uit hoe we hier kwamen.")
 
     # 2 — situatie
@@ -186,22 +189,23 @@ def build() -> Path:
     kicker(s, "A", "Antwoord", b.HEAT)
     text(s, 0.6, 1.3, 9, 1.0, "CPU OverHeat zet een idle laptop om in een warme plek.", 34, b.INK, True)
     steps = ["Knop aan", "CPU draait\ngecontroleerd", "Deksel wordt\n± 36 °C", "Kat slaapt"]
-    for i, st in enumerate(steps):
+    for i, (st, ic) in enumerate(zip(steps, ["power", "cpu", "thermometer-hot", "cat"])):
         x = 0.6 + i * 2.05
+        s.shapes.add_picture(str(A / "icons" / f"{ic}.png"), Inches(x + 0.6), Inches(2.55), Inches(0.55))
         fill = b.HEAT if i == len(steps) - 1 else b.MIST
-        box = rect(s, x, 2.75, 1.75, 1.05, fill, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        box = rect(s, x, 3.2, 1.75, 1.05, fill, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
         box.adjustments[0] = 0.18
-        text(s, x, 2.75, 1.75, 1.05, st, 15, b.PAPER if i == len(steps) - 1 else b.INK, True,
+        text(s, x, 3.2, 1.75, 1.05, st, 15, b.PAPER if i == len(steps) - 1 else b.INK, True,
              PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
         if i:
-            c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x - 0.28), Inches(3.275),
-                                       Inches(x - 0.04), Inches(3.275))
+            c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x - 0.28), Inches(3.725),
+                                       Inches(x - 0.04), Inches(3.725))
             c.line.color.rgb = rgb(b.MUTED)
             c.line.width = Pt(2)
     picture(s, "!!laptop", "laptop_warm", 7.6, 4.9, w=4.8)
     picture(s, "!!kat", "cat_sleeping", 8.25, 3.55, w=3.9)
     picture(s, "!!thermo", "thermo_warm", 12.3, 1.2, h=2.6)
-    picture(s, "!!warmte", "heat_waves", 6.6, 4.2, h=1.1)
+    picture(s, "!!warmte", "heat_waves", 6.95, 4.15, h=1.1)
     morph(s)
     notes(s, "Het antwoord als eenvoudige keten. In de demo: de kat verhuist via Morph van het bureau naar de laptop.")
 
@@ -233,11 +237,12 @@ def build() -> Path:
         ("Hardware", "Langdurig hoge temperaturen verkorten de levensduur van accu en onderdelen. Een dichte laptop koelt slechter."),
         ("Beleid", "Bedrijfslaptops zijn voor werk. Dit voorbeeld dient om een verhaal te vertellen, niet als advies."),
     ]
-    for i, (h, body) in enumerate(cols):
+    for i, ((h, body), ic) in enumerate(zip(cols, ["lightning", "wrench", "scales"])):
         x = 0.6 + i * 4.1
         rect(s, x, 2.4, 3.8, 3.6, b.MIST)
-        text(s, x + 0.3, 2.65, 3.2, 0.6, h, 22, b.INK, True)
-        text(s, x + 0.3, 3.3, 3.2, 2.6, body, 16, b.INK)
+        s.shapes.add_picture(str(A / "icons" / f"{ic}.png"), Inches(x + 0.3), Inches(2.6), Inches(0.6))
+        text(s, x + 0.3, 3.3, 3.2, 0.6, h, 22, b.INK, True)
+        text(s, x + 0.3, 3.9, 3.2, 2.0, body, 16, b.INK)
     text(s, 0.6, 6.5, 12, 0.5, "Volgende stap: dezelfde aanpak (SCQA, eigen illustraties, Morph, Manim) toepassen op een echte casus.",
          16, b.MUTED)
     notes(s, "Sluit serieus af: de vorm is herbruikbaar, de tool zelf is een grap.")

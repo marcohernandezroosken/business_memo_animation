@@ -11,7 +11,10 @@ AI-gegenereerde pixels en geen bedrijfsgegevens gebruikt.
 
 | Bestand | Wat | Gemaakt met |
 |---|---|---|
-| `build/assets/*.svg/.png` | Illustraties: laptop (koud/warm), kat (koud/slapend), warmte, sneeuw, thermometers | handgeschreven SVG + `cairosvg` |
+| `build/assets/*.svg/.png` | Illustraties als rustige silhouetten: laptop (koud/warm), kat (zittend/slapend), warmte, sneeuw, thermometers | handgeschreven SVG + `cairosvg` |
+| `build/assets/icons/*.png` | Phosphor-iconen (duotone) in de huiskleuren | `src/icons.py` |
+| `build/assets/photo_*.png` | Foto of AI-beeld, uitgeknipt en gestileerd in 2–3 huiskleuren | `src/stylize.py` (rembg, OpenCV) |
+| `build/stijlbord.png` | Eén bronbeeld in alle stijlen naast elkaar, om te kiezen | `python run.py board ...` |
 | `build/assets/chart_warmup.png` | Opwarmcurve met comfortzone (gesimuleerd, staat in de grafiek vermeld) | `matplotlib` |
 | `build/media/.../CpuOverheat.mp4` | Uitlegvideo van 25 seconden | `Manim` (de bibliotheek achter 3Blue1Brown) |
 | `build/cpu_overheat.pptx` | SCQA-deck van 8 slides met Morph-overgangen, sprekersnotities en ingebedde video | `python-pptx` |
@@ -34,15 +37,50 @@ LibreOffice tonen een gewone fade.
 
 ## Gebruik
 
+Werkt op Windows, macOS en Linux; `make` is niet nodig.
+
 ```bash
-make setup          # virtuele omgeving + pakketten (requirements.txt)
-make all            # illustraties, grafiek, video (1080p) en deck
-make video QUALITY=-ql   # snelle testversie van de video
-make preview        # PDF-voorbeeld via LibreOffice
+python run.py setup                 # virtuele omgeving + pakketten (requirements.txt)
+python run.py all                   # assets, video (1080p) en deck
+python run.py video -ql             # snelle testversie van de video
+python run.py board assets_src/kat.jpg    # stijlbord van een eigen beeld
 ```
 
-Manim heeft systeembibliotheken nodig (Cairo, Pango, ffmpeg); zie
-<https://docs.manim.community/en/stable/installation.html>. LaTeX is niet nodig.
+Manim heeft Cairo en Pango nodig; op Windows en macOS zitten die in de pip-wheels.
+ffmpeg en LaTeX zijn niet nodig.
+
+## Beelden: van foto of AI-beeld naar huisstijl
+
+```
+assets_src/ (stockfoto, eigen foto of M365 Copilot-beeld)
+   └─ src/stylize.py: achtergrond weg (rembg | plain | grabcut)
+                      → stijl: flat | ink (handgetekend) | line | duotone, in 2–3 huiskleuren
+                      → transparante PNG (optioneel SVG via vtracer)
+        └─ assets.toml bepaalt welk beeld waar komt → deck en video
+```
+
+- Een `[[photo]]` in `assets.toml` met dezelfde naam als een vector (bijvoorbeeld `cat_cold`)
+  vervangt die vector in deck én video, zonder codewijziging.
+- Prompts voor Microsoft 365 Copilot staan in `docs/m365-copilot-beeldprompts.md`.
+- Het rembg-model wordt bij het eerste gebruik van GitHub gedownload. Is dat op de
+  werklaptop geblokkeerd, gebruik dan `background = "plain"` (beelden op wit) of
+  `"grabcut"`, of zet het `.onnx`-bestand neer en wijs `REMBG_HOME` ernaar.
+- Phosphor-iconen worden één keer van het npm-register gehaald naar `vendor/phosphor`.
+
+## GitHub Copilot
+
+| Bestand | Rol |
+|---|---|
+| `.github/copilot-instructions.md` | Projectregels, altijd actief |
+| `.github/agents/presentatie-bouwer.agent.md` | Agent: van casus naar deck, video en assets |
+| `.github/skills/brand-assets/` | Skill: foto/AI-beeld → asset in huisstijl, iconen |
+| `.github/skills/scqa-deck/` | Skill: SCQA-deck met python-pptx en Morph |
+| `.github/skills/manim-explainer/` | Skill: uitlegvideo in Manim |
+| `.github/prompts/*.prompt.md` | `/nieuwe-casus` en `/asset-uit-foto` in VS Code |
+| `AGENTS.md` | Verwijzing voor andere agents |
+
+Of skills en custom agents beschikbaar zijn, hangt af van de Copilot-versie en het beleid
+van uw organisatie. De `copilot-instructions.md` werkt in elk geval.
 
 ## Aanpassen
 
@@ -57,7 +95,8 @@ Manim heeft systeembibliotheken nodig (Cairo, Pango, ffmpeg); zie
 
 De illustraties en code in deze map zijn eigen werk. Gebruikte pakketten:
 python-pptx (MIT), Manim (MIT), matplotlib (PSF-achtig), CairoSVG (LGPL),
-Pillow (MIT-CMU), ffmpeg (LGPL/GPL). Controleer bij toegevoegde stockfoto's,
+Pillow (MIT-CMU), OpenCV (Apache 2.0), rembg (MIT), vtracer (MIT),
+Phosphor Icons (MIT), scikit-image-testfoto 'chelsea' (CC0). Controleer bij toegevoegde stockfoto's,
 iconen of geluiden altijd de licentie voor intern gebruik.
 
 De casus is fictief en bedoeld als grap; een laptop bewust warm laten draaien is

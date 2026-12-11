@@ -11,7 +11,7 @@ setup:
 	.venv/bin/pip install -r requirements.txt
 
 assets:
-	cd src && ../$(PY) illustrations.py && ../$(PY) make_chart.py
+	cd src && ../$(PY) build_assets.py
 
 video: assets
 	$(MANIM) $(QUALITY) --media_dir build/media animation/cpu_overheat.py CpuOverheat

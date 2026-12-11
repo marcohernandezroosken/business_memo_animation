@@ -1,0 +1,48 @@
+# Welke assets het deck en de video gebruiken, en waar ze vandaan komen.
+# Kleurnamen verwijzen naar src/brand.py (ink, cold, heat, tint, warm_tint, ...)
+# of zijn hexcodes. Draai daarna:  python run.py assets
+#
+# Drie bronnen:
+#   [[vector]]  eigen SVG-illustraties uit src/illustrations.py (altijd beschikbaar)
+#   [[icon]]    Phosphor-iconen (MIT), herkleurd naar 2 huiskleuren
+#   [[photo]]   stockfoto of Copilot-beeld -> uitgeknipt en gestileerd (src/stylize.py)
+#
+# Een [[photo]] met dezelfde naam als een vector (bijv. "cat_cold") vervangt die
+# vector in deck en video. Zo kunt u de getekende kat later vervangen door een
+# gestileerde foto van een echte kat, zonder code aan te passen.
+
+[[icon]]
+names = ["power", "cpu", "thermometer-hot", "cat", "snowflake", "house-line", "lightning", "plant", "wrench", "scales"]
+colors = "ink,heat"
+
+[[icon]]
+names = ["thermometer-cold", "laptop", "moon"]
+colors = "ink,cold"
+suffix = "_cold"
+
+# Voorbeeld met een ingebouwde CC0-testfoto (scikit-image 'chelsea').
+# Vervang 'source' door een eigen bestand in assets_src/, bijvoorbeeld
+# assets_src/kat_zittend.jpg (Unsplash/Pexels) of assets_src/copilot_kat.png.
+[[photo]]
+name = "photo_demo_cold"
+source = "skimage:chelsea"
+style = "flat"          # flat | ink | line | duotone
+colors = "ink,cold,tint"
+background = "auto"     # auto | rembg | plain | grabcut | none
+detail = 0.4
+sticker = 0
+
+[[photo]]
+name = "photo_demo_warm"
+source = "skimage:chelsea"
+style = "ink"
+colors = "ink,warm_tint"
+background = "auto"
+detail = 0.3
+
+# Zodra er een echte foto is:
+# [[photo]]
+# name = "cat_cold"            # vervangt de getekende kat
+# source = "assets_src/kat_zittend.jpg"
+# style = "flat"
+# colors = "ink,cold,tint"
