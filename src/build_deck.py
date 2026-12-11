@@ -106,6 +106,57 @@ def morph(slide):
         sld.append(el)
 
 
+# ------------------------------------------------------------------ scène
+DESK_Y = 6.33  # bovenkant bureaublad (inch)
+ICONS = {  # sleutel -> (Phosphor, Fluent)
+    "power": ("power", "fl_electric-plug"), "cpu": ("cpu", "fl_gear"),
+    "heat": ("thermometer-hot", "fl_fire"), "cat": ("cat", "fl_zzz"),
+    "energy": ("lightning", "fl_high-voltage"), "hardware": ("wrench", "fl_wrench"),
+    "policy": ("scales", "fl_balance-scale"),
+}
+
+
+def icon(slide, key, x, y, size):
+    ph, fl = ICONS[key]
+    name = fl if b.ASSET_STYLE == "fluent" else ph
+    return slide.shapes.add_picture(str(A / "icons" / f"{name}.png"), Inches(x), Inches(y), Inches(size))
+
+
+def laptop_on_desk(slide, img, x=7.6, w=4.8):
+    pic = picture(slide, "!!laptop", img, x, 0, w=w)
+    pic.top = Inches(DESK_Y + 0.08) - pic.height
+    return pic
+
+
+def cat_on_desk(slide, img, x, h):
+    pic = picture(slide, "!!kat", img, x, 0, h=h)
+    pic.top = Inches(DESK_Y + 0.05) - pic.height
+    return pic
+
+
+def cat_on_laptop(slide, img, lap, w=2.9):
+    pic = picture(slide, "!!kat", img, 0, 0, w=w)
+    pic.left = lap.left + (lap.width - pic.width) // 2
+    pic.top = lap.top + int(lap.height * 0.42) - pic.height
+    return pic
+
+
+def heat_above(slide, lap):
+    pic = picture(slide, "!!warmte", "heat_waves", 0, 0, h=1.1)
+    pic.left = lap.left - Inches(0.75)
+    pic.top = lap.top - Inches(0.75)
+    return pic
+
+
+def thermometer(slide, img, y):
+    from PIL import Image
+
+    w, h = Image.open(A / f"{img}.png").size
+    pic = picture(slide, "!!thermo", img, 0, y, h=2.6 if w / h < 0.6 else 1.8)
+    pic.left = Inches(13.333 - 0.6) - pic.width
+    return pic
+
+
 def find_video():
     for d in VIDEO_DIRS:
         p = BUILD / "media" / "videos" / "cpu_overheat" / d / "CpuOverheat.mp4"
@@ -142,9 +193,9 @@ def build() -> Path:
     text(s, 0.8, 1.2, 7, 1.4, "CPU OverHeat", 66, b.INK, True)
     text(s, 0.8, 2.55, 6.4, 1.4, "Hoe een dichtgeklapte werklaptop\neen verwarmd kattenbed werd", 26, b.MUTED)
     text(s, 0.8, 6.65, 8, 0.4, "Interne presentatie · humoristische casus", 14, b.INK)
-    picture(s, "!!laptop", "laptop_warm", 7.6, 4.9, w=4.8)
-    picture(s, "!!kat", "cat_sleeping", 8.25, 3.55, w=3.9)
-    picture(s, "!!warmte", "heat_waves", 6.95, 4.15, h=1.1)
+    lap = laptop_on_desk(s, "laptop_warm")
+    heat_above(s, lap)
+    cat_on_laptop(s, "cat_sleeping", lap)
     notes(s, "Openingsbeeld: het eindresultaat meteen laten zien. De rest van het verhaal legt uit hoe we hier kwamen.")
 
     # 2 — situatie
@@ -153,9 +204,9 @@ def build() -> Path:
     kicker(s, "S", "Situatie", b.COLD)
     text(s, 0.6, 1.3, 7.2, 1.6, "Collega's werken thuis. Na werktijd gaat de laptop dicht.", 36, b.INK, True)
     text(s, 0.6, 3.15, 6.2, 2, "Het bureau blijft achter als koud, leeg vlak.\nDe laptop staat idle en verbruikt bijna niets.", 20, b.MUTED)
-    picture(s, "!!laptop", "laptop_cold", 7.6, 4.9, w=4.8)
-    picture(s, "!!kat", "cat_cold", 5.6, 4.05, h=2.4)
-    picture(s, "!!thermo", "thermo_cold", 12.3, 1.2, h=2.6)
+    laptop_on_desk(s, "laptop_cold")
+    cat_on_desk(s, "cat_cold", 5.4, 2.2)
+    thermometer(s, "thermo_cold", 1.2)
     morph(s)
     notes(s, "Herkenbare situatie, geen oordeel. Kort houden.")
 
@@ -165,9 +216,9 @@ def build() -> Path:
     kicker(s, "C", "Complicatie", b.COLD)
     text(s, 0.6, 1.3, 7.2, 1.6, "De kat zoekt warmte, maar het bureau is koud.", 36, b.INK, True)
     text(s, 0.6, 3.15, 6.2, 2, "Een kat zoekt een plek rond 30 tot 38 °C.\nDe dichte laptop haalt dat niet.", 20, b.MUTED)
-    picture(s, "!!laptop", "laptop_cold", 7.6, 4.9, w=4.8)
-    picture(s, "!!kat", "cat_cold", 6.4, 3.85, h=2.6)
-    picture(s, "!!thermo", "thermo_cold", 12.3, 1.2, h=2.6)
+    laptop_on_desk(s, "laptop_cold")
+    cat_on_desk(s, "cat_cold", 5.9, 2.4)
+    thermometer(s, "thermo_cold", 1.2)
     for i, (x, y) in enumerate([(7.4, 1.3), (8.6, 2.1), (9.9, 1.0), (11.0, 2.4)]):
         picture(s, f"!!sneeuw{i}", "snowflake", x, y, w=0.45)
     morph(s)
@@ -179,7 +230,7 @@ def build() -> Path:
     text(s, 0.9, 0.7, 4, 0.5, "Vraag", 16, "#9aa1ad")
     text(s, 0.9, 1.6, 11.2, 3.6, "Hoe maken we van een idle laptop een warme slaapplek?", 54, b.PAPER, True,
          anchor=MSO_ANCHOR.MIDDLE)
-    picture(s, "!!thermo", "thermo_cold", 12.3, 4.4, h=2.6)
+    thermometer(s, "thermo_cold", 4.4)
     morph(s)
     notes(s, "Laat de vraag even staan. Pauze.")
 
@@ -189,9 +240,9 @@ def build() -> Path:
     kicker(s, "A", "Antwoord", b.HEAT)
     text(s, 0.6, 1.3, 9, 1.0, "CPU OverHeat zet een idle laptop om in een warme plek.", 34, b.INK, True)
     steps = ["Knop aan", "CPU draait\ngecontroleerd", "Deksel wordt\n± 36 °C", "Kat slaapt"]
-    for i, (st, ic) in enumerate(zip(steps, ["power", "cpu", "thermometer-hot", "cat"])):
+    for i, (st, ic) in enumerate(zip(steps, ["power", "cpu", "heat", "cat"])):
         x = 0.6 + i * 2.05
-        s.shapes.add_picture(str(A / "icons" / f"{ic}.png"), Inches(x + 0.6), Inches(2.55), Inches(0.55))
+        icon(s, ic, x + 0.6, 2.55, 0.55)
         fill = b.HEAT if i == len(steps) - 1 else b.MIST
         box = rect(s, x, 3.2, 1.75, 1.05, fill, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
         box.adjustments[0] = 0.18
@@ -202,10 +253,10 @@ def build() -> Path:
                                        Inches(x - 0.04), Inches(3.725))
             c.line.color.rgb = rgb(b.MUTED)
             c.line.width = Pt(2)
-    picture(s, "!!laptop", "laptop_warm", 7.6, 4.9, w=4.8)
-    picture(s, "!!kat", "cat_sleeping", 8.25, 3.55, w=3.9)
-    picture(s, "!!thermo", "thermo_warm", 12.3, 1.2, h=2.6)
-    picture(s, "!!warmte", "heat_waves", 6.95, 4.15, h=1.1)
+    lap = laptop_on_desk(s, "laptop_warm")
+    heat_above(s, lap)
+    cat_on_laptop(s, "cat_sleeping", lap)
+    thermometer(s, "thermo_warm", 1.2)
     morph(s)
     notes(s, "Het antwoord als eenvoudige keten. In de demo: de kat verhuist via Morph van het bureau naar de laptop.")
 
@@ -237,10 +288,10 @@ def build() -> Path:
         ("Hardware", "Langdurig hoge temperaturen verkorten de levensduur van accu en onderdelen. Een dichte laptop koelt slechter."),
         ("Beleid", "Bedrijfslaptops zijn voor werk. Dit voorbeeld dient om een verhaal te vertellen, niet als advies."),
     ]
-    for i, ((h, body), ic) in enumerate(zip(cols, ["lightning", "wrench", "scales"])):
+    for i, ((h, body), ic) in enumerate(zip(cols, ["energy", "hardware", "policy"])):
         x = 0.6 + i * 4.1
         rect(s, x, 2.4, 3.8, 3.6, b.MIST)
-        s.shapes.add_picture(str(A / "icons" / f"{ic}.png"), Inches(x + 0.3), Inches(2.6), Inches(0.6))
+        icon(s, ic, x + 0.3, 2.6, 0.6)
         text(s, x + 0.3, 3.3, 3.2, 0.6, h, 22, b.INK, True)
         text(s, x + 0.3, 3.9, 3.2, 2.0, body, 16, b.INK)
     text(s, 0.6, 6.5, 12, 0.5, "Volgende stap: dezelfde aanpak (SCQA, eigen illustraties, Morph, Manim) toepassen op een echte casus.",

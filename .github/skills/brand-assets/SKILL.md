@@ -11,7 +11,8 @@ programmatisch te bewerken, zodat alles één beeldtaal heeft.
 ## 1. Bron kiezen
 | Bron | Wanneer | Waar |
 |---|---|---|
-| Phosphor-iconen (MIT) | symbolen, stappen, kolomkoppen | `src/icons.py`, namen op phosphoricons.com |
+| Fluent Emoji 3D (MIT), standaardstijl | objecten en symbolen met Microsoft 365-uitstraling | `src/fluent.py`; bronnen in `assets_lib/fluent-emoji/`, extra via `python src/fluent.py --fetch <naam>` |
+| Phosphor-iconen (MIT) | lijniconen in huiskleuren (stijl `silhouet`) | `src/icons.py`, namen op phosphoricons.com |
 | Eigen vectoren | laptop, kat, thermometer, warmte | `src/illustrations.py` |
 | Stockfoto | echte objecten, mensen, dieren | Unsplash/Pexels → `assets_src/` (licentie noteren in `assets_src/BRONNEN.md`) |
 | M365 Copilot-beeld | iets dat niet als foto bestaat | gebruiker maakt het met `docs/m365-copilot-beeldprompts.md` → `assets_src/` |
@@ -19,7 +20,12 @@ programmatisch te bewerken, zodat alles één beeldtaal heeft.
 Kies een foto met één duidelijk onderwerp, liefst op een rustige achtergrond, met het
 onderwerp geheel in beeld.
 
-## 2. Stijl kiezen met een stijlbord
+Bestaat een object niet als Fluent-emoji, stel het dan samen uit onderdelen van bestaande
+emoji (zie `laptop()` en `cat()` in `src/fluent.py`: onderdelen weglaten, afsnijden met een
+clipPath, verloop vervangen). Houd de Fluent-verlopen intact; teken er geen vlakke vormen naast.
+Fluent-beelden worden niet omgekleurd naar huiskleuren; de huiskleuren zitten in tekst, vlakken en accenten.
+
+## 2. Stijl kiezen met een stijlbord (foto's en AI-beelden)
 ```bash
 python run.py board assets_src/kat.jpg            # -> build/stijlbord.png
 ```

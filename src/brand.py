@@ -33,3 +33,8 @@ FONT = "Inter"
 # ink + accent + tint. Pas aan zodra de bedrijfskleuren bekend zijn.
 TINT = "#e6eaf0"      # lichte vulkleur
 WARM_TINT = "#ffe3d6" # lichte tint bij het warme accent
+
+# Beeldstijl van de illustraties:
+#   "fluent"   : Microsoft Fluent Emoji 3D (MIT), zie src/fluent.py
+#   "silhouet" : eigen vlakke silhouetten in de huiskleuren, zie src/illustrations.py
+ASSET_STYLE = "fluent"

@@ -13,7 +13,8 @@ uitlegvideo (Manim) en beeldmateriaal in de huisstijl. De voorbeeldcasus
   Vervang beelden via dit bestand, niet door code aan te passen.
 - Deze Copilot-omgeving heeft geen beeldgeneratie. Nieuwe beelden komen uit:
   1. stockfoto's of eigen foto's in `assets_src/`, gestileerd met `src/stylize.py`;
-  2. Phosphor-iconen (MIT) via `src/icons.py`;
+  2. Microsoft Fluent Emoji 3D (MIT) via `src/fluent.py` (standaard, `ASSET_STYLE = "fluent"`),
+     of Phosphor-iconen (MIT) via `src/icons.py` bij `ASSET_STYLE = "silhouet"`;
   3. beelden die de gebruiker zelf in Microsoft 365 Copilot maakt met de prompts uit
      `docs/m365-copilot-beeldprompts.md`, daarna gestileerd met `src/stylize.py`.
 - Controleer na elke wijziging het resultaat: `python run.py deck` en open

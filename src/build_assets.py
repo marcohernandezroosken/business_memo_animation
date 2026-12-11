@@ -9,6 +9,8 @@ import argparse
 import tomllib
 from pathlib import Path
 
+import brand
+import fluent
 import illustrations
 import icons
 import make_chart
@@ -22,6 +24,9 @@ def build(manifest: Path = ROOT / "assets.toml") -> None:
     cfg = tomllib.loads(manifest.read_text(encoding="utf-8"))
     print("vectoren ...")
     illustrations.write_all()
+    if brand.ASSET_STYLE == "fluent":
+        print("Fluent-emoji ...")
+        fluent.write_all()
     print("grafiek ...")
     make_chart.main()
     for grp in cfg.get("icon", []):

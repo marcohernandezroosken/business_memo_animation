@@ -14,7 +14,7 @@ from pathlib import Path
 
 from manim import (
     DOWN, LEFT, RIGHT, UP, ORIGIN,
-    Circle, Create, ImageMobject, FadeIn, FadeOut, FadeTransform, Group, Indicate, LaggedStart,
+    Circle, Create, Group, ImageMobject, FadeIn, FadeOut, FadeTransform, Group, Indicate, LaggedStart,
     Rectangle, RoundedRectangle, Scene, SVGMobject, Text, ValueTracker, VGroup,
     Wiggle, always_redraw, config, interpolate_color, linear, ManimColor, smooth,
 )
@@ -95,10 +95,10 @@ class CpuOverheat(Scene):
         cat.move_to([-4.6, 0, 0]).align_to([0, desk_top - 0.05, 0], DOWN)
         self.play(FadeIn(cat, shift=RIGHT * 1.5), run_time=1.2)
 
-        flakes = VGroup(*[svg("snowflake", width=0.32).move_to([x, 3.8, 0])
+        flakes = Group(*[svg("snowflake", width=0.42).move_to([x, 4.4, 0])
                           for x in (-5.8, -4.4, -3.2, -2.0)])
         self.play(
-            LaggedStart(*[f.animate(rate_func=linear).shift(DOWN * 3.2).set_opacity(0) for f in flakes],
+            LaggedStart(*[f.animate(rate_func=linear).shift(DOWN * 3.8).set_opacity(0) for f in flakes],
                         lag_ratio=0.25),
             Wiggle(cat, scale_value=1.02, rotation_angle=0.03, n_wiggles=8),
             run_time=2.5,
@@ -135,8 +135,9 @@ class CpuOverheat(Scene):
 
         # ------------------------------------------------ 4. de kat neemt plaats
         self.play(FadeOut(btn_on, shift=UP * 0.2))
-        sleeping = svg("cat_sleeping", width=3.6)
-        sleeping.move_to(laptop_warm.get_center() + UP * 0.55 + LEFT * 0.1)
+        sleeping = svg("cat_sleeping", width=3.2)
+        sleeping.move_to(laptop_warm.get_center())
+        sleeping.align_to(laptop_warm.get_top() + DOWN * laptop_warm.height * 0.42, DOWN)
         self.play(cat.animate.move_to(sleeping.get_center() + LEFT * 0.6 + UP * 0.4).scale(0.85),
                   run_time=1.2, path_arc=-0.9)
         self.play(FadeTransform(cat, sleeping), run_time=0.8)
@@ -152,6 +153,6 @@ class CpuOverheat(Scene):
         end = VGroup(
             label("CPU OverHeat", 64, b.INK, "BOLD"),
             label("Restwarmte met een doel.", 34, b.MUTED),
-        ).arrange(DOWN, buff=0.3).move_to(ORIGIN + UP * 1.6)
+        ).arrange(DOWN, buff=0.3).move_to(ORIGIN + UP * 2.5)
         self.play(FadeOut(caption5), FadeOut(clock), FadeOut(zs), FadeIn(end, shift=UP * 0.2))
         self.wait(2)

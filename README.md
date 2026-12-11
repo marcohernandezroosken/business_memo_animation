@@ -11,7 +11,8 @@ AI-gegenereerde pixels en geen bedrijfsgegevens gebruikt.
 
 | Bestand | Wat | Gemaakt met |
 |---|---|---|
-| `build/assets/*.svg/.png` | Illustraties als rustige silhouetten: laptop (koud/warm), kat (zittend/slapend), warmte, sneeuw, thermometers | handgeschreven SVG + `cairosvg` |
+| `build/assets/*.png` (stijl `fluent`, standaard) | Microsoft Fluent Emoji 3D (MIT). Wat niet bestaat, is uit Fluent-onderdelen samengesteld: dichte laptop (koud/warm), liggende kat, thermometer met sneeuwvlok/vlam | `src/fluent.py`, bronnen in `assets_lib/fluent-emoji/` |
+| `build/assets/*.svg/.png` (stijl `silhouet`) | Illustraties als rustige silhouetten: laptop (koud/warm), kat (zittend/slapend), warmte, sneeuw, thermometers | handgeschreven SVG + `cairosvg` |
 | `build/assets/icons/*.png` | Phosphor-iconen (duotone) in de huiskleuren | `src/icons.py` |
 | `build/assets/photo_*.png` | Foto of AI-beeld, uitgeknipt en gestileerd in 2–3 huiskleuren | `src/stylize.py` (rembg, OpenCV) |
 | `build/stijlbord.png` | Eén bronbeeld in alle stijlen naast elkaar, om te kiezen | `python run.py board ...` |
@@ -84,6 +85,11 @@ van uw organisatie. De `copilot-instructions.md` werkt in elk geval.
 
 ## Aanpassen
 
+- **Beeldstijl**: `ASSET_STYLE` in `src/brand.py`: `"fluent"` (3D, Microsoft-uitstraling) of
+  `"silhouet"` (vlak, in de huiskleuren). Extra Fluent-emoji: `python src/fluent.py --fetch <naam>`
+  (namen op icon-sets.iconify.design/fluent-emoji); de bronbestanden worden meegeleverd, dus
+  op de werklaptop is geen download nodig.
+
 - **Huisstijl**: alle kleuren en het lettertype staan in `src/brand.py`.
   Inter is open source (SIL OFL); staat het niet op de presentatielaptop, kies dan
   een systeemletter.
@@ -96,7 +102,7 @@ van uw organisatie. De `copilot-instructions.md` werkt in elk geval.
 De illustraties en code in deze map zijn eigen werk. Gebruikte pakketten:
 python-pptx (MIT), Manim (MIT), matplotlib (PSF-achtig), CairoSVG (LGPL),
 Pillow (MIT-CMU), OpenCV (Apache 2.0), rembg (MIT), vtracer (MIT),
-Phosphor Icons (MIT), scikit-image-testfoto 'chelsea' (CC0). Controleer bij toegevoegde stockfoto's,
+Phosphor Icons (MIT), Microsoft Fluent Emoji (MIT), scikit-image-testfoto 'chelsea' (CC0). Controleer bij toegevoegde stockfoto's,
 iconen of geluiden altijd de licentie voor intern gebruik.
 
 De casus is fictief en bedoeld als grap; een laptop bewust warm laten draaien is
