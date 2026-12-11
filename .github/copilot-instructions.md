@@ -11,18 +11,21 @@ uitlegvideo (Manim) en beeldmateriaal in de huisstijl. De voorbeeldcasus
   in andere bestanden; voeg zo nodig een naam toe in `brand.py`.
 - Welke assets er zijn en waar ze vandaan komen staat in `assets.toml`.
   Vervang beelden via dit bestand, niet door code aan te passen.
-- Deze Copilot-omgeving heeft geen beeldgeneratie. Nieuwe beelden komen uit:
-  1. stockfoto's of eigen foto's in `assets_src/`, gestileerd met `src/stylize.py`;
-  2. Microsoft Fluent Emoji 3D (MIT) via `src/fluent.py` (standaard, `ASSET_STYLE = "fluent"`),
-     of Phosphor-iconen (MIT) via `src/icons.py` bij `ASSET_STYLE = "silhouet"`;
-  3. beelden die de gebruiker zelf in Microsoft 365 Copilot maakt met de prompts uit
-     `docs/m365-copilot-beeldprompts.md`, daarna gestileerd met `src/stylize.py`.
+- **Beelden maakt u niet zelf.** U schrijft prompts; de gebruiker genereert de beelden in
+  Microsoft 365 Copilot. Werkwijze (skill `ai-beeldprompts`):
+  1. `beeldplan.toml` vullen (per beeld: id, soort scene/object, onderwerp);
+  2. `python run.py prompts` → `build/prompts.html` met kopieerknoppen;
+  3. de gebruiker zet de beelden in `beelden/` (bestandsnaam = id);
+  4. `python run.py check` en `python run.py all`.
+  Ontbrekende beelden vallen terug op de standaardbeelden (Fluent Emoji, MIT), dus bouwen lukt altijd.
+- Andere bronnen blijven mogelijk: stockfoto's via `src/stylize.py` (`assets.toml`), iconen via
+  `src/fluent.py` of `src/icons.py`.
 - Controleer na elke wijziging het resultaat: `python run.py deck` en open
   `build/cpu_overheat.pptx`, of bekijk de PNG's in `build/assets/` en `build/stijlbord.png`.
 
 ## Vertrouwelijkheid
-- Zet geen klant-, personeels- of financiële gegevens in beelden of in `assets_src/`
-  als die map naar een gedeelde repository gaat. `build/` staat in `.gitignore`.
+- Zet geen klant-, personeels- of financiële gegevens in prompts, beelden of in `assets_src/`
+  als die map naar een gedeelde repository gaat. `build/` en `beelden/` staan in `.gitignore`.
 - Noem bronnen en licenties van toegevoegde foto's in `assets_src/BRONNEN.md`.
 
 ## Valkuilen

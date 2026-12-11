@@ -9,6 +9,7 @@ import argparse
 import tomllib
 from pathlib import Path
 
+import ai_beelden
 import brand
 import fluent
 import illustrations
@@ -46,6 +47,13 @@ def build(manifest: Path = ROOT / "assets.toml") -> None:
         if vec.exists():  # foto vervangt de vector: video gebruikt dan de PNG
             vec.unlink()
         print(f"foto: {p['name']} ({p.get('style', 'flat')}) -> {out.relative_to(ROOT)}")
+    _ai()  # als laatste: AI-beelden vervangen standaardbeelden met hetzelfde id
+
+
+def _ai():
+    print("AI-beelden uit beelden/ ...")
+    if not ai_beelden.process():
+        print("  (nog geen beelden in beelden/; standaardbeelden worden gebruikt)")
 
 
 def board(src: str, colors: str = "ink,cold,tint") -> Path:

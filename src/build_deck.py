@@ -157,6 +157,28 @@ def thermometer(slide, img, y):
     return pic
 
 
+def scene(slide, key: str) -> bool:
+    """Plaatst de AI-scène build/assets/<key>.png op de rechterhelft (aflopend tot de rand).
+    Geeft False als die scène er (nog) niet is; de slide valt dan terug op de losse objecten."""
+    src = A / f"{key}.png"
+    if not src.exists():
+        return False
+    from PIL import Image
+
+    iw, ih = Image.open(src).size
+    x, w, h = 5.75, 13.333 - 5.75, 7.5
+    pic = slide.shapes.add_picture(str(src), Inches(x), 0, Inches(w), Inches(h))
+    pic.name = "!!scene"
+    target, actual = w / h, iw / ih
+    if actual > target:
+        c = (1 - target / actual) / 2
+        pic.crop_left = pic.crop_right = c
+    else:
+        c = (1 - actual / target) / 2
+        pic.crop_top = pic.crop_bottom = c
+    return True
+
+
 def find_video():
     for d in VIDEO_DIRS:
         p = BUILD / "media" / "videos" / "cpu_overheat" / d / "CpuOverheat.mp4"
@@ -189,38 +211,51 @@ def build() -> Path:
 
     # 1 — titel
     s = new()
-    desk(s)
-    text(s, 0.8, 1.2, 7, 1.4, "CPU OverHeat", 66, b.INK, True)
-    text(s, 0.8, 2.55, 6.4, 1.4, "Hoe een dichtgeklapte werklaptop\neen verwarmd kattenbed werd", 26, b.MUTED)
-    text(s, 0.8, 6.65, 8, 0.4, "Interne presentatie · humoristische casus", 14, b.INK)
-    lap = laptop_on_desk(s, "laptop_warm")
-    heat_above(s, lap)
-    cat_on_laptop(s, "cat_sleeping", lap)
+    if scene(s, "scene_titel"):
+        text(s, 0.8, 1.2, 4.8, 2.4, "CPU OverHeat", 60, b.INK, True)
+        text(s, 0.8, 3.0, 4.6, 1.6, "Hoe een dichtgeklapte werklaptop\neen verwarmd kattenbed werd", 24, b.MUTED)
+        text(s, 0.8, 6.65, 4.8, 0.4, "Interne presentatie · humoristische casus", 14, b.INK)
+    else:
+        desk(s)
+        text(s, 0.8, 1.2, 7, 1.4, "CPU OverHeat", 66, b.INK, True)
+        text(s, 0.8, 2.55, 6.4, 1.4, "Hoe een dichtgeklapte werklaptop\neen verwarmd kattenbed werd", 26, b.MUTED)
+        text(s, 0.8, 6.65, 8, 0.4, "Interne presentatie · humoristische casus", 14, b.INK)
+        lap = laptop_on_desk(s, "laptop_warm")
+        heat_above(s, lap)
+        cat_on_laptop(s, "cat_sleeping", lap)
     notes(s, "Openingsbeeld: het eindresultaat meteen laten zien. De rest van het verhaal legt uit hoe we hier kwamen.")
 
     # 2 — situatie
     s = new()
-    desk(s)
+    sc = scene(s, "scene_situatie")
+    if not sc:
+        desk(s)
     kicker(s, "S", "Situatie", b.COLD)
-    text(s, 0.6, 1.3, 7.2, 1.6, "Collega's werken thuis. Na werktijd gaat de laptop dicht.", 36, b.INK, True)
-    text(s, 0.6, 3.15, 6.2, 2, "Het bureau blijft achter als koud, leeg vlak.\nDe laptop staat idle en verbruikt bijna niets.", 20, b.MUTED)
-    laptop_on_desk(s, "laptop_cold")
-    cat_on_desk(s, "cat_cold", 5.4, 2.2)
-    thermometer(s, "thermo_cold", 1.2)
+    tw = 4.8 if sc else 7.2
+    text(s, 0.6, 1.3, tw, 2.2, "Collega's werken thuis. Na werktijd gaat de laptop dicht.", 34 if sc else 36, b.INK, True)
+    text(s, 0.6, 3.6 if sc else 3.15, tw - 0.4, 2, "Het bureau blijft achter als koud, leeg vlak.\nDe laptop staat idle en verbruikt bijna niets.", 20, b.MUTED)
+    if not sc:
+        laptop_on_desk(s, "laptop_cold")
+        cat_on_desk(s, "cat_cold", 5.4, 2.2)
+        thermometer(s, "thermo_cold", 1.2)
     morph(s)
     notes(s, "Herkenbare situatie, geen oordeel. Kort houden.")
 
     # 3 — complicatie
     s = new()
-    desk(s)
+    sc = scene(s, "scene_complicatie")
+    if not sc:
+        desk(s)
     kicker(s, "C", "Complicatie", b.COLD)
-    text(s, 0.6, 1.3, 7.2, 1.6, "De kat zoekt warmte, maar het bureau is koud.", 36, b.INK, True)
-    text(s, 0.6, 3.15, 6.2, 2, "Een kat zoekt een plek rond 30 tot 38 °C.\nDe dichte laptop haalt dat niet.", 20, b.MUTED)
-    laptop_on_desk(s, "laptop_cold")
-    cat_on_desk(s, "cat_cold", 5.9, 2.4)
-    thermometer(s, "thermo_cold", 1.2)
-    for i, (x, y) in enumerate([(7.4, 1.3), (8.6, 2.1), (9.9, 1.0), (11.0, 2.4)]):
-        picture(s, f"!!sneeuw{i}", "snowflake", x, y, w=0.45)
+    tw = 4.8 if sc else 7.2
+    text(s, 0.6, 1.3, tw, 2.2, "De kat zoekt warmte, maar het bureau is koud.", 34 if sc else 36, b.INK, True)
+    text(s, 0.6, 3.6 if sc else 3.15, tw - 0.4, 2, "Een kat zoekt een plek rond 30 tot 38 °C.\nDe dichte laptop haalt dat niet.", 20, b.MUTED)
+    if not sc:
+        laptop_on_desk(s, "laptop_cold")
+        cat_on_desk(s, "cat_cold", 5.9, 2.4)
+        thermometer(s, "thermo_cold", 1.2)
+        for i, (x, y) in enumerate([(7.4, 1.3), (8.6, 2.1), (9.9, 1.0), (11.0, 2.4)]):
+            picture(s, f"!!sneeuw{i}", "snowflake", x, y, w=0.45)
     morph(s)
     notes(s, "Hier zit de spanning: koud bureau, koude kat. De sneeuwvlokken mogen een glimlach opleveren.")
 
@@ -236,27 +271,40 @@ def build() -> Path:
 
     # 5 — antwoord
     s = new()
-    desk(s)
+    sc = scene(s, "scene_antwoord")
+    if not sc:
+        desk(s)
     kicker(s, "A", "Antwoord", b.HEAT)
-    text(s, 0.6, 1.3, 9, 1.0, "CPU OverHeat zet een idle laptop om in een warme plek.", 34, b.INK, True)
     steps = ["Knop aan", "CPU draait\ngecontroleerd", "Deksel wordt\n± 36 °C", "Kat slaapt"]
-    for i, (st, ic) in enumerate(zip(steps, ["power", "cpu", "heat", "cat"])):
-        x = 0.6 + i * 2.05
-        icon(s, ic, x + 0.6, 2.55, 0.55)
-        fill = b.HEAT if i == len(steps) - 1 else b.MIST
-        box = rect(s, x, 3.2, 1.75, 1.05, fill, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-        box.adjustments[0] = 0.18
-        text(s, x, 3.2, 1.75, 1.05, st, 15, b.PAPER if i == len(steps) - 1 else b.INK, True,
-             PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-        if i:
-            c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x - 0.28), Inches(3.725),
-                                       Inches(x - 0.04), Inches(3.725))
-            c.line.color.rgb = rgb(b.MUTED)
-            c.line.width = Pt(2)
-    lap = laptop_on_desk(s, "laptop_warm")
-    heat_above(s, lap)
-    cat_on_laptop(s, "cat_sleeping", lap)
-    thermometer(s, "thermo_warm", 1.2)
+    if sc:  # scène rechts: titel en stappen verticaal links
+        text(s, 0.6, 1.3, 4.9, 1.6, "CPU OverHeat zet een idle laptop om in een warme plek.", 28, b.INK, True)
+        for i, (st, ic) in enumerate(zip(steps, ["power", "cpu", "heat", "cat"])):
+            y = 3.15 + i * 0.95
+            last = i == len(steps) - 1
+            box = rect(s, 0.6, y, 4.6, 0.78, b.HEAT if last else b.MIST, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+            box.adjustments[0] = 0.2
+            icon(s, ic, 0.78, y + 0.14, 0.5)
+            text(s, 1.5, y, 3.6, 0.78, st.replace("\n", " "), 16, b.PAPER if last else b.INK, True,
+                 anchor=MSO_ANCHOR.MIDDLE)
+    else:
+        text(s, 0.6, 1.3, 9, 1.0, "CPU OverHeat zet een idle laptop om in een warme plek.", 34, b.INK, True)
+        for i, (st, ic) in enumerate(zip(steps, ["power", "cpu", "heat", "cat"])):
+            x = 0.6 + i * 2.05
+            icon(s, ic, x + 0.6, 2.55, 0.55)
+            fill = b.HEAT if i == len(steps) - 1 else b.MIST
+            box = rect(s, x, 3.2, 1.75, 1.05, fill, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+            box.adjustments[0] = 0.18
+            text(s, x, 3.2, 1.75, 1.05, st, 15, b.PAPER if i == len(steps) - 1 else b.INK, True,
+                 PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+            if i:
+                c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x - 0.28), Inches(3.725),
+                                           Inches(x - 0.04), Inches(3.725))
+                c.line.color.rgb = rgb(b.MUTED)
+                c.line.width = Pt(2)
+        lap = laptop_on_desk(s, "laptop_warm")
+        heat_above(s, lap)
+        cat_on_laptop(s, "cat_sleeping", lap)
+        thermometer(s, "thermo_warm", 1.2)
     morph(s)
     notes(s, "Het antwoord als eenvoudige keten. In de demo: de kat verhuist via Morph van het bureau naar de laptop.")
 

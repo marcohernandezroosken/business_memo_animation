@@ -1,0 +1,131 @@
+# Beeldplan: welke AI-beelden er nodig zijn, met de prompt voor Microsoft 365 Copilot.
+#
+# Werkwijze
+#   1. GitHub Copilot (of u zelf) vult dit bestand voor de casus.
+#   2. python run.py prompts      -> build/prompts.html (met kopieerknoppen) en build/prompts.md
+#   3. Plak de prompts één voor één in M365 Copilot en sla elk beeld op in de map beelden/
+#      met de bestandsnaam die bij de prompt staat (bijv. beelden/cat_cold.png).
+#   4. python run.py check        -> overzicht: welke beelden er zijn en welke nog ontbreken
+#   5. python run.py all          -> beelden verwerken, video en deck bouwen
+#
+# Ontbreekt een beeld, dan gebruiken deck en video het standaardbeeld (Fluent-emoji),
+# zodat alles altijd bouwt.
+#
+# Velden per beeld
+#   id         bestandsnaam zonder extensie; ook de naam die deck en video gebruiken
+#   soort      "scene"  = volledige illustratie (achtergrond blijft staan), voor de slides
+#              "object" = los onderwerp op wit; de achtergrond wordt automatisch weggehaald
+#   formaat    "16:9" of "1:1" (wordt in de prompt gezet)
+#   onderwerp  wat er op het beeld moet staan (Engels werkt stabieler bij beeldmodellen)
+#   gebruik    waar het beeld terechtkomt (alleen ter informatie)
+
+[stijl]
+# Wordt onder elke prompt geplakt. {INK}, {ACCENT}, {COLD} en {TINT} worden ingevuld
+# met de kleuren uit src/brand.py.
+tekst = """
+Style: hand-drawn editorial illustration for a professional corporate presentation, \
+confident dark ink linework with a slight natural wobble, flat muted colour fills with a \
+subtle paper grain, calm and tidy, adult and professional, no cartoon exaggeration. \
+Limited palette: ink {INK}, warm accent {ACCENT}, cool accent {COLD}, light tint {TINT}, \
+plus warm greys and off-white. No text, no letters, no numbers, no logos, no watermark.
+"""
+# Extra regel voor soort = "object"
+object = """
+Single subject only, fully visible with generous margin, isolated on a pure flat white \
+background, no floor, no shadow on the background, no other objects.
+"""
+# Extra regel voor soort = "scene"
+scene = """
+Camera: eye-level, three-quarter view from the front-left, natural 35 mm perspective, \
+one vanishing point slightly right of centre. Keep the left third of the image calm and \
+uncluttered (title text will be placed there).
+"""
+# Eerste zin van elk vervolgbeeld, voor een consistente stijl binnen één Copilot-gesprek
+vervolg = "Same illustration style, same colours and same characters as the previous images."
+
+# ------------------------------------------------------------------ scènes voor de slides
+[[beeld]]
+id = "scene_titel"
+soort = "scene"
+formaat = "16:9"
+gebruik = "Titelslide"
+onderwerp = """
+A cosy, tidy home office in the evening. A grey tabby cat sleeps curled up on top of a \
+closed laptop on a wooden desk; faint warm orange heat lines rise from the laptop. \
+Next to it an external monitor (switched off), a desk lamp and a coffee mug. \
+A window in the background shows a snowy winter evening. Nobody else is in the room.
+"""
+
+[[beeld]]
+id = "scene_situatie"
+soort = "scene"
+formaat = "16:9"
+gebruik = "Slide Situatie"
+onderwerp = """
+A professional adult working from home at a wooden desk with an external monitor and an \
+open laptop, seen from the front-left, late afternoon light. A grey tabby cat sits on the \
+floor next to the desk, watching. Window with a snowy winter scene in the background.
+"""
+
+[[beeld]]
+id = "scene_complicatie"
+soort = "scene"
+formaat = "16:9"
+gebruik = "Slide Complicatie"
+onderwerp = """
+The same home office after work: the chair is empty, the laptop is closed on the desk, \
+the room has a cool bluish evening tone. The grey tabby cat sits on the desk next to the \
+closed laptop, hunched and visibly cold. Snow falls outside the window.
+"""
+
+[[beeld]]
+id = "scene_antwoord"
+soort = "scene"
+formaat = "16:9"
+gebruik = "Slide Antwoord"
+onderwerp = """
+The same home office in warm evening light: the closed laptop on the desk glows softly \
+warm orange and the grey tabby cat is curled up asleep on top of it, content. \
+The rest of the desk is tidy. Snow outside the window.
+"""
+
+# ------------------------------------------------------------------ losse objecten (animatie)
+[[beeld]]
+id = "cat_cold"
+soort = "object"
+formaat = "1:1"
+gebruik = "Animatie en slides: de kat die het koud heeft"
+onderwerp = """
+A grey tabby cat sitting upright, seen from the side facing right, slightly hunched with its \
+tail wrapped around its paws, looking a little cold and grumpy.
+"""
+
+[[beeld]]
+id = "cat_sleeping"
+soort = "object"
+formaat = "1:1"
+gebruik = "Animatie en slides: de kat slapend op de laptop"
+onderwerp = """
+The same grey tabby cat curled up asleep in a tight round shape, eyes closed, seen from the \
+side, as if lying on a flat surface.
+"""
+
+[[beeld]]
+id = "laptop_cold"
+soort = "object"
+formaat = "1:1"
+gebruik = "Animatie en slides: dichte laptop"
+onderwerp = """
+A modern slim silver laptop, closed and lying flat, seen from the front and slightly from \
+above, simple and clean.
+"""
+
+[[beeld]]
+id = "laptop_warm"
+soort = "object"
+formaat = "1:1"
+gebruik = "Animatie en slides: dichte laptop die warm is (optioneel; anders kleurt de code hem oranje)"
+onderwerp = """
+The same closed slim laptop lying flat, seen from the front and slightly from above, \
+its lid glowing softly warm orange as if heated, with a few faint wavy heat lines above it.
+"""

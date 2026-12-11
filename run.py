@@ -1,7 +1,9 @@
 """Eén ingang voor alles, werkt op Windows, macOS en Linux (geen make nodig).
 
     python run.py setup                  # .venv + pakketten
-    python run.py assets                 # illustraties, iconen, foto's (assets.toml), grafiek
+    python run.py prompts                # build/prompts.html: prompts voor M365 Copilot (uit beeldplan.toml)
+    python run.py check                  # welke AI-beelden staan in beelden/, welke ontbreken
+    python run.py assets                 # alle beelden verwerken (standaard + AI-beelden), grafiek
     python run.py board assets_src/x.jpg # stijlbord: één beeld in alle stijlen
     python run.py stylize IN.jpg -o build/assets/kat.png --style flat --colors ink,cold,tint
     python run.py video [-ql|-qm|-qh]    # Manim-video (standaard -qh)
@@ -36,6 +38,10 @@ def main(argv):
             sh(sys.executable, "-m", "venv", VENV)
         sh(PY, "-m", "pip", "install", "--upgrade", "pip")
         sh(PY, "-m", "pip", "install", "-r", ROOT / "requirements.txt")
+    elif cmd == "prompts":
+        py("ai_beelden.py", "prompts")
+    elif cmd == "check":
+        py("ai_beelden.py", "check")
     elif cmd == "assets":
         py("build_assets.py")
     elif cmd == "board":

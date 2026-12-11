@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beeldprompts voor M365 Copilot</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121317);--ink:light-dark(#16181d,#eef0f3);--mut:light-dark(#5d6470,#a3aab6);--mist:light-dark(#eef1f5,#1d2027);--line:light-dark(#d9dde4,#2c313a);--acc:#ff5a1f;--ok:#1f8a4c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Inter,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px}
+.lede{color:var(--mut);margin:0 0 20px}
+ol.steps{margin:0 0 24px;padding-left:20px;color:var(--mut)}
+.bar{position:sticky;top:0;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;z-index:1}
+.meter{flex:1;height:10px;border-radius:5px;background:var(--mist);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc)}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.card.done{background:var(--mist)}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
+.head h2{margin:0;font-size:20px}
+.tag{font-size:14px;color:var(--mut)}
+.state{margin-left:auto;font-size:14px;font-weight:600}
+.state.ok{color:var(--ok)}
+pre{white-space:pre-wrap;background:var(--mist);border-radius:10px;padding:14px;margin:12px 0;font:14px/1.5 Consolas,ui-monospace,monospace}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.sec{background:var(--bg);color:var(--ink);border-color:var(--line)}
+button:focus-visible{outline:3px solid #2f6fde;outline-offset:2px}
+code{font-family:Consolas,ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main>
+<h1>Beeldprompts voor M365 Copilot</h1>
+<p class="lede">Gegenereerd uit <code>beeldplan.toml</code>. De status 'aanwezig' is bepaald op het moment van genereren; draai <code>python run.py prompts</code> opnieuw om bij te werken.</p>
+<ol class="steps">
+<li>Open één nieuw gesprek in Microsoft 365 Copilot en werk de prompts in volgorde af.</li>
+<li>Klik op <b>Kopieer prompt</b>, plak in Copilot, kies de mooiste variant.</li>
+<li>Sla het beeld op in de map <code>beelden/</code> onder de getoonde naam en klik <b>Gedaan</b>.</li>
+<li>Als alles binnen is: <code>python run.py check</code> en daarna <code>python run.py all</code>.</li>
+</ol>
+<div class="bar"><span id="count"></span><div class="meter"><i id="meter"></i></div></div>
+<div id="list"></div>
+</main>
+<script>
+{
+const ROWS=/*DATA*/[];
+const KEY="beeldprompts-gedaan";
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(){
+ const n=ROWS.filter(r=>r.aanwezig||done[r.id]).length;
+ document.getElementById("count").textContent=`${n} van ${ROWS.length} beelden klaar`;
+ document.getElementById("meter").style.width=(100*n/Math.max(ROWS.length,1))+"%";
+ document.getElementById("list").innerHTML=ROWS.map((r,i)=>{
+  const ok=r.aanwezig||done[r.id];
+  return `<section class="card${ok?" done":""}">
+   <div class="head"><h2>${i+1}. ${esc(r.id)}</h2><span class="tag">${r.soort==="scene"?"Scène (slide)":"Los object (uitknippen)"} · ${esc(r.gebruik)}</span>
+   <span class="state${ok?" ok":""}">${r.aanwezig?"Aanwezig in beelden/":done[r.id]?"Gedaan":"Nog maken"}</span></div>
+   <pre>${esc(r.prompt)}</pre>
+   <div class="row"><button type="button" data-copy="${i}">Kopieer prompt</button>
+   <button type="button" class="sec" data-name="${i}">Kopieer bestandsnaam</button>
+   <span class="tag">Opslaan als <code>${esc(r.bestand)}</code></span>
+   <button type="button" class="sec" data-done="${esc(r.id)}">${done[r.id]?"Markering weghalen":"Gedaan"}</button></div>
+  </section>`}).join("");
+}
+document.addEventListener("click",async e=>{
+ const c=e.target.closest("[data-copy],[data-name]");
+ if(c){const r=ROWS[c.dataset.copy??c.dataset.name];const txt=c.dataset.copy!==undefined?r.prompt:r.id;
+  try{await navigator.clipboard.writeText(txt);const o=c.textContent;c.textContent="Gekopieerd";setTimeout(()=>c.textContent=o,1400)}catch(err){c.textContent="Selecteer de tekst handmatig"}return}
+ const d=e.target.closest("[data-done]");
+ if(d){done[d.dataset.done]=!done[d.dataset.done];try{localStorage.setItem(KEY,JSON.stringify(done))}catch(err){}render()}
+});
+render();
+}
+</script>
+</body>
+</html>

@@ -21,6 +21,26 @@ AI-gegenereerde pixels en geen bedrijfsgegevens gebruikt.
 | `build/cpu_overheat.pptx` | SCQA-deck van 8 slides met Morph-overgangen, sprekersnotities en ingebedde video | `python-pptx` |
 | `docs/experimenteerbord.html` | Interactief bord met suggesties voor vervolgexperimenten | HTML/JS, geen afhankelijkheden |
 
+## Werkwijze met AI-beelden (Microsoft 365 Copilot)
+
+GitHub Copilot maakt geen beelden; het schrijft de prompts. U genereert de beelden zelf.
+
+```bash
+python run.py prompts   # 1. build/prompts.html: één prompt per beeld, met kopieerknop
+                        # 2. plak in M365 Copilot, sla op als beelden/<id>.png
+python run.py check     # 3. wat is binnen, wat ontbreekt
+python run.py all       # 4. beelden verwerken, video en deck bouwen
+```
+
+- `beeldplan.toml` bevat de lijst met beelden, de gezamenlijke stijlregel (met de kleuren uit
+  `src/brand.py`) en per beeld het onderwerp. GitHub Copilot vult dit met de skill `ai-beeldprompts`.
+- **Scènes** (`scene_titel`, `scene_situatie`, `scene_complicatie`, `scene_antwoord`) komen op de
+  rechterhelft van de slides; **objecten** (`cat_cold`, `cat_sleeping`, `laptop_cold`, `laptop_warm`)
+  worden uitgeknipt en vervangen de standaardbeelden in deck en video.
+- Ontbreekt een beeld, dan valt alles terug op de standaardbeelden. Ontbreekt alleen
+  `laptop_warm`, dan maakt de code die uit `laptop_cold` met een oranje gloed.
+- `beelden/` wordt niet gecommit, zodat beelden van een vertrouwelijke casus lokaal blijven.
+
 ## Opbouw van het deck (SCQA)
 
 1. Titel: het eindbeeld, kat op warme laptop
@@ -74,7 +94,8 @@ assets_src/ (stockfoto, eigen foto of M365 Copilot-beeld)
 |---|---|
 | `.github/copilot-instructions.md` | Projectregels, altijd actief |
 | `.github/agents/presentatie-bouwer.agent.md` | Agent: van casus naar deck, video en assets |
-| `.github/skills/brand-assets/` | Skill: foto/AI-beeld → asset in huisstijl, iconen |
+| `.github/skills/ai-beeldprompts/` | Skill: beeldplan en prompts voor M365 Copilot |
+| `.github/skills/brand-assets/` | Skill: foto → asset in huisstijl, iconen |
 | `.github/skills/scqa-deck/` | Skill: SCQA-deck met python-pptx en Morph |
 | `.github/skills/manim-explainer/` | Skill: uitlegvideo in Manim |
 | `.github/prompts/*.prompt.md` | `/nieuwe-casus` en `/asset-uit-foto` in VS Code |

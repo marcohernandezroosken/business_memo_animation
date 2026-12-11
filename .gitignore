@@ -4,3 +4,5 @@ build/
 media/
 *.pyc
 vendor/
+beelden/*
+!beelden/LEESMIJ.md
